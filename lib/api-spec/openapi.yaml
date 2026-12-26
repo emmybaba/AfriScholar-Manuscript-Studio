@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: articles
+    description: Thesis and dissertation article drafting
 paths:
   /healthz:
     get:
@@ -24,6 +26,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /articles/generate:
+    post:
+      operationId: generateArticle
+      tags: [articles]
+      summary: Convert source research into a journal article draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArticleGenerationInput"
+      responses:
+        "200":
+          description: Generated article draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArticleDraft"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "502":
+          description: The article generation service failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +65,74 @@ components:
           type: string
       required:
         - status
+    ArticleGenerationInput:
+      type: object
+      properties:
+        sourceTitle:
+          type: string
+          maxLength: 300
+        sourceText:
+          type: string
+          minLength: 100
+          maxLength: 100000
+        targetPages:
+          type: integer
+          minimum: 1
+          maximum: 12
+        journalStyle:
+          type: string
+          enum: [IMRaD, "Narrative review", "Case study", "Custom"]
+        discipline:
+          type: string
+          maxLength: 200
+        journalName:
+          type: string
+          maxLength: 300
+        additionalInstructions:
+          type: string
+          maxLength: 2000
+      required:
+        - sourceTitle
+        - sourceText
+        - targetPages
+        - journalStyle
+        - discipline
+        - journalName
+        - additionalInstructions
+    ArticleDraft:
+      type: object
+      properties:
+        title:
+          type: string
+        abstract:
+          type: string
+        keywords:
+          type: array
+          items:
+            type: string
+        manuscript:
+          type: string
+        wordCount:
+          type: integer
+        estimatedPages:
+          type: integer
+        editorialNotes:
+          type: array
+          items:
+            type: string
+      required:
+        - title
+        - abstract
+        - keywords
+        - manuscript
+        - wordCount
+        - estimatedPages
+        - editorialNotes
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
 
