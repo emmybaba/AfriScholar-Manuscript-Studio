@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/thesis-to-article/"
+title = "Thesis to Article"
+description = "An academic writing workspace that helps researchers turn a thesis or dissertation into a journal article with a chosen length and style."
+version = "1.0.0"
+id = "artifacts/thesis-to-article"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/thesis-to-article/" ]
+localPort = 22708
+
+[services.development]
+run = "pnpm --filter @workspace/thesis-to-article run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/thesis-to-article", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/thesis-to-article/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22708"
+BASE_PATH = "/thesis-to-article/"
